@@ -1,0 +1,4 @@
+{"id": "0", "system": "S", "prompt": "0+1?", "reference": 1, "scorer": "number"}
+{"id": "1", "system": "S", "prompt": "1+1?", "reference": 2, "scorer": "number"}
+{"id": "2", "system": "S", "prompt": "2+1?", "reference": 3, "scorer": "number"}
+{"id": "3", "system": "S", "prompt": "3+1?", "reference": 4, "scorer": "number"}
