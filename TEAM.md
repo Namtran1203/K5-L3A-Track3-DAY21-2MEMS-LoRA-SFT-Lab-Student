@@ -1,27 +1,22 @@
 # LAB 21 · Nhóm
 
-Tên nhóm: [điền] · Lớp: [L3A / L3B] · Repo: [điền tên repo theo SUBMISSION.md]
+Tên nhóm: [cần nhóm xác nhận] · Lớp: [L3A / L3B cần xác nhận] · Repo: `K5-L34-Track3-DAY21-TranThanhNam-2A202603564-LoRA-SFT-Lab-Student`
 
 | STT | Họ và tên | MSSV | Vai trò | Đã nộp link LMS |
 |---|---|---|---|---|
-| 1 | [điền] (trưởng nhóm) | [điền] | [điền] | [có / chưa] |
-| 2 | [điền] | [điền] | [điền] | [có / chưa] |
-| 3 | [điền] | [điền] | [điền] | [có / chưa] |
-
-Nhóm 1 người chỉ cần điền dòng 1. Xoá các dòng không dùng.
+| 1 | Trần Thành Nam (trưởng nhóm) | 2A202603564 | Người 1 · CP1, CP2, integration | [cần xác nhận] |
+| 2 | [cần bổ sung tên] | [cần bổ sung MSSV] | Người 2 · CP3, CP4 | [cần xác nhận] |
 
 # Cá nhân
 
-Mỗi thành viên có một mục, đặt tên theo mẫu `## HoVaTen-MSSV` (không dấu).
+## TranThanhNam-2A202603564
 
-## NguyenVanA-2201234
+- Checkpoint đã làm: CP1, CP2
+- Đã làm gì: Thực hiện mask audit và kiểm tra dữ liệu LogiX, train LoRA trên Colab Tesla T4, xác minh adapter và chuẩn bị báo cáo/bàn giao cho CP3–CP4.
+- Đóng góp: [nhóm xác nhận tỷ lệ]
 
-- Checkpoint đã làm: [CP1 / CP2 / CP3 / CP4]
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: [số]%
+## [HoVaTen-MSSV của Người 2]
 
-## HoVaTen-MSSV
-
-- Checkpoint đã làm: [điền]
-- Đã làm gì: [viết 2–3 câu]
-- Đóng góp: [số]%
+- Checkpoint đã làm: CP3, CP4
+- Đã làm gì: [Người 2 bổ sung]
+- Đóng góp: [nhóm xác nhận tỷ lệ]
