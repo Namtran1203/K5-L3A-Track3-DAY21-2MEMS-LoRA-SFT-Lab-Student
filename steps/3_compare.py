@@ -2,6 +2,7 @@
 """Step 3 · Base (best prompt) vs adapted on the SAME dev task IDs (25′).
 
     python steps/3_compare.py --adapter adapters/n21-lora              # default plan below, k = 3
+    python steps/3_compare.py --base-only                             # run before the adapter is available
     python steps/3_compare.py --adapter adapters/n21-lora --limit 20   # first 20 dev tasks per contract (faster)
     python steps/3_compare.py --adapter <instructor adapter> --label recorded
                                     # "recorded" = the ADAPTER was trained by the instructor (no GPU / out of
@@ -28,7 +29,9 @@ from labkit import data, evaluate
 from labkit.generate import HFBackend
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--adapter", required=True)
+source = ap.add_mutually_exclusive_group(required=True)
+source.add_argument("--adapter")
+source.add_argument("--base-only", action="store_true", help="run and save the LogiX baseline without an adapter")
 ap.add_argument("--trained", default="tool", choices=["tool", "sql"])
 ap.add_argument("--k", type=int, default=3)
 ap.add_argument("--temperature", type=float, default=0.7)
@@ -47,6 +50,8 @@ ap.add_argument("--max-new", type=int, default=256)
 ap.add_argument("--regress", default="logix-sql", help='free track: "logix-sql" | a second benchmark | "none"')
 a = ap.parse_args()
 if a.bench:
+    if a.base_only:
+        ap.error("--base-only is only supported for LogiX")
     import _free_compare
     _free_compare.run(a)
     raise SystemExit(0)
@@ -67,6 +72,16 @@ for who, c, mode, be in runs:
     r["name"] = f"{who}-{c}-{mode}"
     evaluate.save(r, r["name"])
     results.append(r)
+
+best = max(
+    (r for r in results if r["contract"] == a.trained),
+    key=lambda r: (r["pass_k"], r["pass1"], -(r["tokens_per_solved"] or float("inf"))),
+)
+if a.base_only:
+    print("\n" + evaluate.table(results))
+    print(f"Best base prompt for {a.trained}: {best['mode']} (pass^{a.k}={best['pass_k']})")
+    raise SystemExit(0)
+
 # free the base model completely before loading the adapted one (runs/be still pointed at it)
 runs.clear()
 be = None
@@ -90,7 +105,6 @@ for c, mode in ((a.trained, "zero"), (other, "few")):
     evaluate.save(r, r["name"])
     results.append(r)
 
-best = max((r for r in results if r["name"].startswith("base") and r["contract"] == a.trained), key=lambda r: r["pass_k"])
 ad = next(r for r in results if r["name"] == f"adapted-{a.trained}-zero")
 reg_b = next(r for r in results if r["name"] == f"base-{other}-few")
 reg_a = next(r for r in results if r["name"] == f"adapted-{other}-few")

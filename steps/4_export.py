@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import platform
+from pathlib import Path
 
 from _common import ROOT, banner
 
@@ -35,12 +36,26 @@ ap.add_argument("--threshold", type=float)
 ap.add_argument("--max-new", type=int, default=256)
 a = ap.parse_args()
 
+if a.bench:
+    from labkit import custom
+    bench = custom.Bench(a.bench, default_scorer=a.scorer, threshold=a.threshold)
+    dev = bench.items[: a.limit or None]
+    reference = ROOT / "results" / "adapted-custom-zero.json"
+else:
+    dev = [t for t in data.load_tasks() if t["split"] == "dev" and t["contract"] == a.contract][: a.limit or None]
+    reference = ROOT / "results" / f"adapted-{a.contract}-zero.json"
+if not reference.is_file():
+    ap.error(f"run CP3 first to create {reference.name}")
+before = json.loads(reference.read_text(encoding="utf-8"))
+if a.k != before["k"]:
+    ap.error(f"--k must match pre-export evaluation ({before['k']})")
+temperature = before["temperature"]
+
 banner("merge")
 merged = export.merge(a.adapter, "out/merged", model_id=a.model)
 tools = export.llama_tools()
 if not tools["quantize"] or not tools["server"]:
     tools.update(export.fetch_binaries())
-from pathlib import Path
 src = Path(tools["src"]) if tools["convert"] else export.fetch_converter()
 
 banner("convert → GGUF f16")
@@ -53,22 +68,15 @@ if a.no_template_kwargs:
     import labkit.prompts as P
     P.chat_kwargs = lambda: {}
 
-if a.bench:      # free track
-    from labkit import custom
-    bench = custom.Bench(a.bench, default_scorer=a.scorer, threshold=a.threshold)
-    dev = bench.items[: a.limit or None]
-    before = json.loads((ROOT / "results" / "adapted-custom-zero.json").read_text())
-else:
-    dev = [t for t in data.load_tasks() if t["split"] == "dev" and t["contract"] == a.contract][: a.limit or None]
-    before = json.loads((ROOT / "results" / f"adapted-{a.contract}-zero.json").read_text())
 rows = [before | {"name": "adapted (HF, trước export)"}]
 gpu = 99 if platform.system() == "Darwin" or os.environ.get("N21_GPU_LAYERS") else 0
 for f in files:
     banner(f"serve {f.name}")
     with export.Server(tools["server"], f, port=a.port, gpu_layers=int(os.environ.get("N21_GPU_LAYERS", gpu))) as srv:
         be = ServerBackend(srv.url, label=f.name)
-        r = (custom.evaluate(be, bench, dev, mode="zero", k=a.k, max_new_tokens=a.max_new, label="live") if a.bench
-             else evaluate.run(be, dev, a.contract, mode="zero", k=a.k, label="live"))
+        r = (custom.evaluate(be, bench, dev, mode="zero", k=a.k, temperature=temperature,
+                             max_new_tokens=a.max_new, label="live") if a.bench
+             else evaluate.run(be, dev, a.contract, mode="zero", k=a.k, temperature=temperature, label="live"))
     r["name"] = f.name
     r["size_mb"] = round(f.stat().st_size / 1e6, 1)
     evaluate.save(r, "export-" + f.stem)
